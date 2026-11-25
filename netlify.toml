@@ -1,0 +1,22 @@
+# Sitio estático: sin comando de build. Netlify publica la carpeta tal cual.
+[build]
+  publish = "."
+  command = ""
+
+# /admin abre el panel (la app usa #admin para mostrarlo)
+[[redirects]]
+  from = "/admin"
+  to = "/#admin"
+  status = 302
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/#admin"
+  status = 302
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

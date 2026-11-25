@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Reserva tu cita</title>
+  <meta name="theme-color" content="#2b2d2f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5d50'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f3eee6' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="#inicio" class="brand" data-nav="publico">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name" data-negocio></span>
+      </a>
+      <nav class="topbar__nav">
+        <a href="#inicio" class="tab" data-nav="publico">Sitio</a>
+        <a href="#admin" class="tab" data-nav="admin">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====================== VISTA PÚBLICA ====================== -->
+  <main id="vista-publica" class="vista">
+
+    <section class="hero" id="inicio">
+      <div class="wrap">
+        <p class="badge-demo" data-solo-demo>Demo — datos de ejemplo</p>
+        <h1 class="hero__title" data-negocio></h1>
+        <p class="hero__lead">Reserva tu cita sin que tu mensaje se pierda</p>
+        <p class="hero__meta">
+          <span class="dot" aria-hidden="true"></span><span data-zona></span>
+          <br><span class="hero__horario" data-horario></span>
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--wa btn--lg" id="btn-wa-hero" href="#" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            Pedir cita por WhatsApp
+          </a>
+          <a class="btn btn--outline btn--lg" href="#cita">Completar el formulario</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servicios">
+      <div class="wrap">
+        <h2 class="section__title">Servicios</h2>
+        <p class="section__sub" data-solo-demo>Precios de ejemplo en <span data-moneda></span>.</p>
+        <ul class="servicios" id="lista-servicios"></ul>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="wrap">
+        <h2 class="section__title">¿Por qué reservar aquí?</h2>
+        <ul class="razones">
+          <li class="razon">
+            <span class="razon__num">1</span>
+            <div><strong>Te confirmamos por WhatsApp</strong><p>Te escribimos para confirmar día y hora.</p></div>
+          </li>
+          <li class="razon">
+            <span class="razon__num">2</span>
+            <div><strong>Tu pedido queda registrado</strong><p>No depende de que alguien se acuerde de tu mensaje.</p></div>
+          </li>
+          <li class="razon">
+            <span class="razon__num">3</span>
+            <div><strong>Sin esperar en Instagram</strong><p>No tienes que esperar a que vean un mensaje suelto.</p></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="cita">
+      <div class="wrap wrap--narrow">
+        <h2 class="section__title">Pide tu cita</h2>
+        <p class="section__sub">Es un pedido de cita: el negocio te confirma por WhatsApp.</p>
+
+        <form id="form-cita" class="form" novalidate>
+          <div class="field">
+            <label for="f-nombre">Nombre</label>
+            <input id="f-nombre" name="nombre" type="text" autocomplete="name" placeholder="Tu nombre">
+            <p class="field__error" data-error="nombre"></p>
+          </div>
+          <div class="field">
+            <label for="f-telefono">Teléfono WhatsApp</label>
+            <input id="f-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos, ej. 55 1234 5678">
+            <p class="field__error" data-error="telefono"></p>
+          </div>
+          <div class="field">
+            <label for="f-servicio">Servicio</label>
+            <select id="f-servicio" name="servicio"></select>
+            <p class="field__error" data-error="servicio"></p>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="f-fecha">Fecha</label>
+              <input id="f-fecha" name="fecha" type="date">
+              <p class="field__error" data-error="fecha"></p>
+            </div>
+            <div class="field">
+              <label for="f-hora">Hora</label>
+              <input id="f-hora" name="hora" type="time" step="900">
+              <p class="field__error" data-error="hora"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-mensaje">Mensaje <span class="opcional">(opcional)</span></label>
+            <textarea id="f-mensaje" name="mensaje" rows="3" placeholder="Ej. Quiero balayage, tengo el cabello largo"></textarea>
+          </div>
+
+          <p class="form__error-general" id="form-error-general" role="alert"></p>
+
+          <div class="form__actions">
+            <button type="submit" class="btn btn--primary btn--lg btn--block" data-origen="Web">Enviar pedido de cita</button>
+            <button type="submit" class="btn btn--wa btn--lg btn--block" data-origen="WhatsApp">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+              Enviar y abrir WhatsApp
+            </button>
+          </div>
+          <p class="form__nota">Tus datos se guardan solo en este dispositivo para la demostración. No se envían a ningún servidor.</p>
+        </form>
+
+        <div id="form-exito" class="exito" hidden tabindex="-1">
+          <div class="exito__icon" aria-hidden="true">✓</div>
+          <p class="exito__title">¡Gracias! Tu pedido quedó registrado. Te confirmamos por WhatsApp.</p>
+          <p class="exito__detalle" id="exito-detalle"></p>
+          <a class="btn btn--wa btn--lg btn--block" id="btn-wa-exito" href="#" target="_blank" rel="noopener">Abrir WhatsApp con mi pedido</a>
+          <button type="button" class="btn btn--ghost btn--block" id="btn-otra-cita">Pedir otra cita</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p class="footer__negocio"><span data-negocio></span> · <span data-zona></span></p>
+        <p>Demo creada por Mostrodev</p>
+        <p data-solo-demo>Demo — datos de ejemplo</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ====================== PANEL ADMIN ====================== -->
+  <main id="vista-admin" class="vista" hidden>
+
+    <!-- Acceso demo -->
+    <section id="admin-login" class="login">
+      <div class="wrap wrap--narrow">
+        <form id="form-login" class="card login__card" novalidate>
+          <h1 class="login__title">Panel de citas</h1>
+          <p class="aviso">Acceso de demostración. Usuario <strong>admin</strong> y contraseña <strong>demo</strong>. En la versión del cliente este acceso se protege de verdad.</p>
+          <div class="field">
+            <label for="l-usuario">Usuario</label>
+            <input id="l-usuario" type="text" autocomplete="username" autocapitalize="none" value="admin">
+          </div>
+          <div class="field">
+            <label for="l-clave">Contraseña</label>
+            <input id="l-clave" type="password" autocomplete="current-password" placeholder="demo">
+          </div>
+          <p class="field__error" id="login-error"></p>
+          <button type="submit" class="btn btn--primary btn--lg btn--block">Entrar al panel</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Panel -->
+    <section id="admin-panel" class="panel" hidden>
+      <div class="wrap">
+        <div class="panel__head">
+          <div>
+            <h1 class="panel__title">Pedidos de cita</h1>
+            <p class="panel__sub"><span data-negocio></span> <span class="badge-demo badge-demo--sm" data-solo-demo>Demo — datos de ejemplo</span></p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-salir">Salir</button>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><span class="kpi__label">Total de leads</span><span class="kpi__value" id="kpi-total">0</span></div>
+          <div class="kpi kpi--nuevo"><span class="kpi__label">Nuevos</span><span class="kpi__value" id="kpi-nuevos">0</span></div>
+          <div class="kpi kpi--ok"><span class="kpi__label">Convertidos</span><span class="kpi__value" id="kpi-convertidos">0</span></div>
+          <div class="kpi"><span class="kpi__label">% de conversión</span><span class="kpi__value" id="kpi-conversion">0%</span></div>
+        </div>
+
+        <div class="alerta-resumen" id="alerta-resumen" hidden></div>
+
+        <div class="filtros">
+          <div class="field field--buscar">
+            <label for="buscar">Buscar</label>
+            <input id="buscar" type="search" placeholder="Nombre, teléfono o mensaje">
+          </div>
+          <div class="field">
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado"></select>
+          </div>
+          <div class="field">
+            <label for="filtro-servicio">Servicio</label>
+            <select id="filtro-servicio"></select>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <p class="toolbar__count" id="conteo"></p>
+          <div class="toolbar__btns">
+            <button type="button" class="btn btn--outline btn--sm" id="btn-csv">Exportar CSV</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-reset">Restablecer demo</button>
+          </div>
+        </div>
+
+        <ul class="leads" id="lista-leads"></ul>
+        <p class="vacio" id="sin-resultados" hidden>No hay pedidos con esos filtros.</p>
+      </div>
+
+      <footer class="footer footer--admin">
+        <div class="wrap"><p>Demo creada por Mostrodev</p></div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Diálogo: mensaje original -->
+  <dialog id="dlg-mensaje" class="dialog">
+    <form method="dialog">
+      <h2 class="dialog__title" id="dlg-titulo">Mensaje original</h2>
+      <dl class="dialog__datos" id="dlg-datos"></dl>
+      <p class="dialog__mensaje" id="dlg-texto"></p>
+      <button class="btn btn--primary btn--block" value="cerrar">Cerrar</button>
+    </form>
+  </dialog>
+
+  <!-- Diálogo: confirmar restablecer -->
+  <dialog id="dlg-reset" class="dialog">
+    <form method="dialog">
+      <h2 class="dialog__title">¿Restablecer la demo?</h2>
+      <p>Se borran todos los pedidos actuales (incluidos los que agregaste) y se vuelven a cargar los 8 pedidos de ejemplo.</p>
+      <div class="dialog__btns">
+        <button class="btn btn--ghost" value="cancelar">Cancelar</button>
+        <button class="btn btn--danger" value="confirmar" id="btn-reset-ok">Sí, restablecer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
