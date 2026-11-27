@@ -8,8 +8,12 @@
   "use strict";
 
   var CFG = window.CONFIG || {};
-  var STORAGE_KEY = "mostrodev_captacion_leads_v1";
+  // Propuesta personalizada para un negocio (ver clientes/). Activa la guía y el panel sin contraseña.
+  var PROPUESTA = CFG.PROPUESTA === true;
+  var SUFIJO = CFG.SLUG ? "_" + CFG.SLUG : "";
+  var STORAGE_KEY = "mostrodev_captacion_leads_v1" + SUFIJO; // cada negocio guarda sus propios datos
   var SESSION_KEY = "mostrodev_captacion_admin_demo";
+  var GUIA_KEY = "mostrodev_captacion_guia" + SUFIJO;
   var ESTADOS = ["Nuevo", "Pendiente", "Contactado", "Convertido", "Perdido"];
   var ORIGENES = ["Web", "WhatsApp", "Instagram"];
   var HORAS_ALERTA = 24;
@@ -36,7 +40,10 @@
   // Fecha local en formato AAAA-MM-DD
   function isoLocal(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
+  function tienePrecio(n) { return n !== null && n !== undefined && n !== "" && !isNaN(Number(n)); }
+
   function precio(n) {
+    if (!tienePrecio(n)) return "Precio a consultar";
     return "$" + Number(n).toLocaleString("es-MX") + (CFG.MONEDA ? " " + CFG.MONEDA : "");
   }
 
@@ -124,23 +131,25 @@
     function dia(offset) { var d = new Date(); d.setDate(d.getDate() + offset); return isoLocal(d); }
     function srv(i) { return (SERVICIOS[i % Math.max(SERVICIOS.length, 1)] || {}).nombre || "Servicio"; }
 
+    function min(t) { return t ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+
     return [
       { id: uid(), nombre: "Daniela Ruiz (ejemplo)", telefono: "5500000001", servicio: srv(2), fecha: dia(3), hora: "11:00",
-        mensaje: "Hola, ¿cuánto sale el balayage para cabello largo? Quisiera el sábado.", origen: "Instagram", estado: "Nuevo", creado_en: creado(30), notas: "" },
+        mensaje: "Hola, ¿qué precio tiene " + min(srv(2)) + "? Quisiera ir el sábado.", origen: "Instagram", estado: "Nuevo", creado_en: creado(30), notas: "" },
       { id: uid(), nombre: "Jorge Medina (ejemplo)", telefono: "5500000002", servicio: srv(1), fecha: dia(1), hora: "18:30",
-        mensaje: "Corte y arreglo de barba, de preferencia en la tarde.", origen: "Web", estado: "Nuevo", creado_en: creado(2), notas: "" },
+        mensaje: "¿Tienen lugar para " + min(srv(1)) + "? De preferencia en la tarde.", origen: "Web", estado: "Nuevo", creado_en: creado(2), notas: "" },
       { id: uid(), nombre: "Sofía Herrera (ejemplo)", telefono: "5500000003", servicio: srv(4), fecha: dia(4), hora: "12:00",
-        mensaje: "Quiero pestañas para el fin de semana, tengo una boda.", origen: "WhatsApp", estado: "Pendiente", creado_en: creado(20), notas: "Pidió precio de pestañas pelo a pelo." },
+        mensaje: "Quiero agendar para el fin de semana, tengo un evento.", origen: "WhatsApp", estado: "Pendiente", creado_en: creado(20), notas: "Pidió precio antes de confirmar." },
       { id: uid(), nombre: "Luis Ortega (ejemplo)", telefono: "5500000004", servicio: srv(1), fecha: dia(2), hora: "10:30",
-        mensaje: "¿Tienen lugar para corte el jueves temprano?", origen: "Web", estado: "Contactado", creado_en: creado(28), notas: "Le ofrecimos 10:30, esperando respuesta." },
+        mensaje: "¿Tienen lugar el jueves temprano?", origen: "Web", estado: "Contactado", creado_en: creado(28), notas: "Le ofrecimos 10:30, esperando respuesta." },
       { id: uid(), nombre: "Mariana Castillo (ejemplo)", telefono: "5500000005", servicio: srv(3), fecha: dia(2), hora: "16:00",
-        mensaje: "Gelish en manos, diseño sencillo.", origen: "Instagram", estado: "Contactado", creado_en: creado(50), notas: "" },
+        mensaje: "¿Cuánto tiempo tarda? Voy con el tiempo justo.", origen: "Instagram", estado: "Contactado", creado_en: creado(50), notas: "" },
       { id: uid(), nombre: "Andrea Flores (ejemplo)", telefono: "5500000006", servicio: srv(5), fecha: dia(5), hora: "09:30",
-        mensaje: "Maquillaje para graduación, somos dos personas.", origen: "WhatsApp", estado: "Convertido", creado_en: creado(72), notas: "Confirmado. Dejó anticipo en efectivo." },
+        mensaje: "Somos dos personas, ¿nos pueden atender a la misma hora?", origen: "WhatsApp", estado: "Convertido", creado_en: creado(72), notas: "Confirmado para las dos." },
       { id: uid(), nombre: "Ricardo Gómez (ejemplo)", telefono: "5500000007", servicio: srv(0), fecha: dia(-1), hora: "17:00",
-        mensaje: "Corte para mi hija de 10 años.", origen: "Web", estado: "Convertido", creado_en: creado(96), notas: "Vino y quedó contento. Cliente frecuente." },
+        mensaje: "Es para mi hijo de 10 años, ¿también atienden niños?", origen: "Web", estado: "Convertido", creado_en: creado(96), notas: "Vino y quedó contento. Cliente frecuente." },
       { id: uid(), nombre: "Paola Vega (ejemplo)", telefono: "5500000008", servicio: srv(2), fecha: dia(-3), hora: "13:00",
-        mensaje: "¿Hacen tinte de fantasía? Quiero azul.", origen: "Instagram", estado: "Perdido", creado_en: creado(140), notas: "Respondimos tarde, ya había agendado en otro lado." }
+        mensaje: "¿Me pueden atender hoy mismo?", origen: "Instagram", estado: "Perdido", creado_en: creado(140), notas: "Respondimos tarde, ya había ido a otro lado." }
     ];
   }
 
@@ -208,7 +217,25 @@
     $all("[data-horario]").forEach(function (el) { el.textContent = CFG.HORARIO || ""; });
     $all("[data-moneda]").forEach(function (el) { el.textContent = CFG.MONEDA || ""; });
     if (CFG.ES_DEMO === false) $all("[data-solo-demo]").forEach(function (el) { el.hidden = true; });
+    $all("[data-etiqueta]").forEach(function (el) { el.textContent = CFG.ETIQUETA_DEMO || "Demo — datos de ejemplo"; });
+    $("#hero-horario").hidden = !CFG.HORARIO;
+    var conPrecio = SERVICIOS.some(function (s) { return tienePrecio(s.precio); });
+    var nota = CFG.NOTA_PRECIOS != null ? CFG.NOTA_PRECIOS
+      : (CFG.ES_DEMO === false ? "" : (conPrecio ? "Precios de ejemplo en " + (CFG.MONEDA || "MXN") + "." : "Precios a confirmar con el negocio."));
+    $("#nota-precios").textContent = nota;
+    $("#nota-precios").hidden = !nota;
     document.title = "Reserva tu cita · " + NEGOCIO;
+
+    if (PROPUESTA) {
+      $("#bienvenida").hidden = false;
+      $("#cta-propuesta").hidden = false;
+      $("#tab-admin").textContent = "Mi panel";
+      $("#btn-salir").hidden = true;
+      var aviso = plantilla(CFG.AVISO_PROPUESTA || "Propuesta preparada por Mostrodev para {negocio}. No es su sitio oficial.");
+      $all("[data-aviso-propuesta]").forEach(function (el) { el.textContent = aviso; el.hidden = false; });
+      var cta = waLink(CFG.WHATSAPP_NUMERO, plantilla(CFG.MENSAJE_INTERES || "Hola, vi la demo que Mostrodev preparó para {negocio} y me interesa."));
+      $all("[data-cta-mostrodev]").forEach(function (el) { el.href = cta; });
+    }
 
     $("#lista-servicios").innerHTML = SERVICIOS.map(function (s) {
       return '<li class="servicio"><span class="servicio__nombre">' + esc(s.nombre) + '</span>' +
@@ -216,7 +243,7 @@
     }).join("");
 
     $("#f-servicio").innerHTML = '<option value="">Elige un servicio</option>' + SERVICIOS.map(function (s) {
-      return '<option value="' + esc(s.nombre) + '">' + esc(s.nombre) + ' — ' + esc(precio(s.precio)) + '</option>';
+      return '<option value="' + esc(s.nombre) + '">' + esc(s.nombre) + (tienePrecio(s.precio) ? ' — ' + esc(precio(s.precio)) : '') + '</option>';
     }).join("");
 
     $("#btn-wa-hero").href = waLink(CFG.WHATSAPP_NUMERO, plantilla(CFG.MENSAJE_WHATSAPP_GENERICO || "Hola {negocio}, quiero pedir una cita."));
@@ -298,6 +325,7 @@
 
     if (origenEnvio === "WhatsApp") window.open(url, "_blank", "noopener");
     origenEnvio = "Web";
+    if (PROPUESTA) { guardarGuia({ paso: 2, leadId: lead.id }); renderGuia(); }
   });
 
   $("#btn-otra-cita").addEventListener("click", function () {
@@ -313,6 +341,7 @@
   function enAdmin() { return location.hash === "#admin"; }
 
   function sesionActiva() {
+    if (PROPUESTA || CFG.SIN_LOGIN === true) return true;
     try { return sessionStorage.getItem(SESSION_KEY) === "1"; } catch (e) { return false; }
   }
 
@@ -329,7 +358,9 @@
       $("#admin-panel").hidden = !ok;
       if (ok) renderPanel();
       window.scrollTo(0, 0);
+      if (PROPUESTA && leerGuia().paso === 2) guardarGuia({ paso: 3 });
     }
+    renderGuia();
   }
 
   window.addEventListener("hashchange", router);
@@ -426,7 +457,8 @@
     }).join("");
     var wa = waLink(telWa(l.telefono), plantilla(CFG.MENSAJE_CONFIRMACION, l));
 
-    return '<li class="lead' + (alerta ? " lead--alerta" : "") + '" data-id="' + esc(l.id) + '" data-estado="' + esc(l.estado) + '">' +
+    var tuyo = PROPUESTA && leerGuia().leadId === l.id;
+    return '<li class="lead' + (alerta ? " lead--alerta" : "") + (tuyo ? " lead--tuyo" : "") + '" data-id="' + esc(l.id) + '" data-estado="' + esc(l.estado) + '">' +
       '<div class="lead__top">' +
         '<div class="lead__quien">' +
           '<p class="lead__nombre">' + esc(l.nombre) + '</p>' +
@@ -434,6 +466,7 @@
         '</div>' +
         '<span class="estado estado--' + esc(normal(l.estado)) + '">' + esc(l.estado) + '</span>' +
       '</div>' +
+      (tuyo ? '<p class="lead__tuyo">★ Tu pedido de prueba</p>' : "") +
       (alerta ? '<p class="lead__alerta">⚠ Sin respuesta +24 h</p>' : "") +
       '<dl class="lead__datos">' +
         '<div><dt>Servicio</dt><dd>' + esc(l.servicio) + '</dd></div>' +
@@ -491,6 +524,7 @@
     if (!l) return;
     actualizarLead(l.id, { estado: t.value });
     toast(l.nombre + ": " + t.value);
+    if (PROPUESTA && t.value === "Convertido" && leerGuia().leadId === l.id) { guardarGuia({ paso: 4 }); renderGuia(); }
     renderKpis();
     renderLista();
   });
@@ -565,7 +599,7 @@
     var blob = new Blob(["﻿" + filas.join("\r\n")], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "leads-" + isoLocal(new Date()) + ".csv";
+    a.download = "leads-" + (CFG.SLUG ? CFG.SLUG + "-" : "") + isoLocal(new Date()) + ".csv";
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -580,7 +614,9 @@
     buscar.value = "";
     filtroEstado.value = "";
     filtroServicio.value = "";
+    if (PROPUESTA) guardarGuia({ paso: 1, leadId: null });
     renderPanel();
+    renderGuia();
     toast("Demo restablecida: 8 pedidos de ejemplo");
   }
 
@@ -592,6 +628,65 @@
   });
   $("#dlg-reset").addEventListener("close", function () {
     if (this.returnValue === "confirmar") restablecer();
+  });
+
+  /* ---------------------------------------------------------- guía de 3 pasos (propuestas) */
+
+  function leerGuia() {
+    try { return JSON.parse(localStorage.getItem(GUIA_KEY)) || { paso: 1, leadId: null }; }
+    catch (e) { return { paso: 1, leadId: null }; }
+  }
+
+  function guardarGuia(cambios) {
+    var g = leerGuia();
+    for (var k in cambios) g[k] = cambios[k];
+    try { localStorage.setItem(GUIA_KEY, JSON.stringify(g)); } catch (e) { /* sin almacenamiento */ }
+    return g;
+  }
+
+  function renderGuia() {
+    var caja = $("#guia");
+    if (!PROPUESTA) { caja.hidden = true; return; }
+    var g = leerGuia();
+    var admin = enAdmin();
+    var btn = $("#guia-btn");
+    var paso, texto, etiqueta, href, nueva = false;
+
+    if (g.paso >= 4) {
+      paso = "¡Listo!"; texto = "Ese cliente quedó registrado de principio a fin. Así no se pierde ninguno.";
+      etiqueta = "Quiero esto"; href = waLink(CFG.WHATSAPP_NUMERO, plantilla(CFG.MENSAJE_INTERES || "Hola, vi la demo que Mostrodev preparó para {negocio} y me interesa.")); nueva = true;
+    } else if (g.paso === 3 || (g.paso === 2 && admin)) {
+      paso = "Paso 3 de 3"; texto = admin ? "Toca WhatsApp en tu pedido para responder y luego cámbialo a Convertido." : "Mira cómo te llegó el pedido en tu panel.";
+      etiqueta = admin ? "Ver mi pedido" : "Ver mi panel"; href = admin ? "#mi-pedido" : "#admin";
+    } else if (g.paso === 2) {
+      paso = "Paso 2 de 3"; texto = "¡Pedido enviado! Ahora mira cómo te llegó.";
+      etiqueta = "Ver mi panel"; href = "#admin";
+    } else {
+      paso = "Paso 1 de 3"; texto = "Pide una cita como si fueras un cliente.";
+      etiqueta = admin ? "Ir al formulario" : "Pedir cita"; href = admin ? "#cita" : "#cita";
+    }
+
+    $("#guia-paso").textContent = paso;
+    $("#guia-texto").textContent = texto;
+    btn.textContent = etiqueta;
+    btn.href = href;
+    if (nueva) { btn.target = "_blank"; btn.rel = "noopener"; btn.className = "btn btn--wa btn--sm guia__btn"; }
+    else { btn.removeAttribute("target"); btn.className = "btn btn--primary btn--sm guia__btn"; }
+    caja.hidden = false;
+    document.body.classList.add("con-guia");
+  }
+
+  $("#guia-btn").addEventListener("click", function (ev) {
+    var href = this.getAttribute("href");
+    if (href === "#mi-pedido") {
+      ev.preventDefault();
+      var el = $(".lead--tuyo");
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("lead--pulso"); setTimeout(function () { el.classList.remove("lead--pulso"); }, 1600); }
+    } else if (href === "#cita" && enAdmin()) {
+      ev.preventDefault();
+      location.hash = "#inicio";
+      setTimeout(function () { var c = $("#cita"); if (c) c.scrollIntoView({ behavior: "smooth" }); }, 60);
+    }
   });
 
   /* ---------------------------------------------------------- inicio */

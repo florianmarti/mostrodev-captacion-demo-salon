@@ -7,6 +7,10 @@
   <title>Reserva tu cita</title>
   <meta name="theme-color" content="#2b2d2f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5d50'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f3eee6' stroke-width='3'/%3E%3C/svg%3E">
+  <script>
+    // /cliente/ -> /cliente (las rutas relativas de CSS y JS necesitan la URL sin barra final)
+    if (/^\/[a-z0-9-]+\/$/.test(location.pathname)) location.replace(location.pathname.slice(0, -1) + location.search + location.hash);
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,7 +24,7 @@
       </a>
       <nav class="topbar__nav">
         <a href="#inicio" class="tab" data-nav="publico">Sitio</a>
-        <a href="#admin" class="tab" data-nav="admin">Admin</a>
+        <a href="#admin" class="tab" data-nav="admin" id="tab-admin">Admin</a>
       </nav>
     </div>
   </header>
@@ -28,14 +32,23 @@
   <!-- ====================== VISTA PÚBLICA ====================== -->
   <main id="vista-publica" class="vista">
 
+    <!-- Solo en propuestas personalizadas -->
+    <section class="bienvenida" id="bienvenida" hidden>
+      <div class="wrap">
+        <p class="bienvenida__hola">Hola, equipo de <strong data-negocio></strong> 👋</p>
+        <p class="bienvenida__texto">Preparamos esta página para mostrarles cómo recibir citas sin que se pierda ningún mensaje. Pruébenla en 1 minuto: pidan una cita como si fueran un cliente y vean cómo les llega.</p>
+        <a href="#cita" class="btn btn--primary btn--sm">Empezar la prueba</a>
+      </div>
+    </section>
+
     <section class="hero" id="inicio">
       <div class="wrap">
-        <p class="badge-demo" data-solo-demo>Demo — datos de ejemplo</p>
+        <p class="badge-demo" data-solo-demo data-etiqueta>Demo — datos de ejemplo</p>
         <h1 class="hero__title" data-negocio></h1>
         <p class="hero__lead">Reserva tu cita sin que tu mensaje se pierda</p>
         <p class="hero__meta">
           <span class="dot" aria-hidden="true"></span><span data-zona></span>
-          <br><span class="hero__horario" data-horario></span>
+          <span class="hero__horario" id="hero-horario"><br><span data-horario></span></span>
         </p>
         <div class="hero__actions">
           <a class="btn btn--wa btn--lg" id="btn-wa-hero" href="#" target="_blank" rel="noopener">
@@ -50,7 +63,7 @@
     <section class="section" id="servicios">
       <div class="wrap">
         <h2 class="section__title">Servicios</h2>
-        <p class="section__sub" data-solo-demo>Precios de ejemplo en <span data-moneda></span>.</p>
+        <p class="section__sub" id="nota-precios"></p>
         <ul class="servicios" id="lista-servicios"></ul>
       </div>
     </section>
@@ -135,11 +148,20 @@
       </div>
     </section>
 
+    <section class="section section--cta" id="cta-propuesta" hidden>
+      <div class="wrap wrap--narrow">
+        <h2 class="section__title">¿Les gustaría tener esto en <span data-negocio></span>?</h2>
+        <p class="section__sub">Su propia página con sus servicios, cada pedido de cita registrado y respuesta por WhatsApp desde el panel. Sin apps que instalar.</p>
+        <a class="btn btn--wa btn--lg btn--block" data-cta-mostrodev href="#" target="_blank" rel="noopener">Quiero esto para mi negocio</a>
+      </div>
+    </section>
+
     <footer class="footer">
       <div class="wrap">
+        <p class="footer__aviso" data-aviso-propuesta hidden></p>
         <p class="footer__negocio"><span data-negocio></span> · <span data-zona></span></p>
         <p>Demo creada por Mostrodev</p>
-        <p data-solo-demo>Demo — datos de ejemplo</p>
+        <p data-solo-demo data-etiqueta>Demo — datos de ejemplo</p>
       </div>
     </footer>
   </main>
@@ -173,7 +195,7 @@
         <div class="panel__head">
           <div>
             <h1 class="panel__title">Pedidos de cita</h1>
-            <p class="panel__sub"><span data-negocio></span> <span class="badge-demo badge-demo--sm" data-solo-demo>Demo — datos de ejemplo</span></p>
+            <p class="panel__sub"><span data-negocio></span> <span class="badge-demo badge-demo--sm" data-solo-demo data-etiqueta>Demo — datos de ejemplo</span></p>
           </div>
           <button type="button" class="btn btn--ghost btn--sm" id="btn-salir">Salir</button>
         </div>
@@ -215,7 +237,7 @@
       </div>
 
       <footer class="footer footer--admin">
-        <div class="wrap"><p>Demo creada por Mostrodev</p></div>
+        <div class="wrap"><p class="footer__aviso" data-aviso-propuesta hidden></p><p>Demo creada por Mostrodev</p></div>
       </footer>
     </section>
   </main>
@@ -242,9 +264,37 @@
     </form>
   </dialog>
 
+  <!-- Guía de 3 pasos (solo en propuestas personalizadas) -->
+  <div class="guia" id="guia" hidden>
+    <div class="guia__inner">
+      <div class="guia__info">
+        <span class="guia__paso" id="guia-paso"></span>
+        <p class="guia__texto" id="guia-texto"></p>
+      </div>
+      <a class="btn btn--primary btn--sm guia__btn" id="guia-btn" href="#"></a>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script>
+    /* Propuestas por cliente: /nombre-del-cliente o ?c=nombre-del-cliente
+       carga clientes/_mostrodev.js y clientes/nombre-del-cliente.js antes de app.js.
+       Sin cliente en la URL se usa solo config.js. */
+    (function () {
+      function cargar(src, listo, error) {
+        var s = document.createElement("script");
+        s.src = src; s.onload = listo; s.onerror = error || listo;
+        document.body.appendChild(s);
+      }
+      function app() { cargar("app.js"); }
+      var q = (location.search.match(/[?&]c=([a-z0-9-]+)/) || [])[1];
+      var p = location.protocol === "file:" ? null : (location.pathname.match(/^\/([a-z0-9-]+)$/) || [])[1];
+      var slug = q || p;
+      if (!slug) return app();
+      cargar("clientes/_mostrodev.js", function () { cargar("clientes/" + slug + ".js", app, app); }, app);
+    })();
+  </script>
 </body>
 </html>

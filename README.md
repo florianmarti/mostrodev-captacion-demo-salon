@@ -62,6 +62,34 @@ npx netlify-cli deploy --prod --dir .
 
 No hay que tocar `index.html`, `styles.css` ni `app.js`.
 
+## Propuestas personalizadas por negocio (`clientes/`)
+
+Además de la demo general, el mismo sitio sirve una **propuesta con el nombre de cada negocio**, para enviarle el enlace directamente:
+
+```
+https://mostrodev-captacion-demo-salon.netlify.app/pancracio-barber-shop
+https://mostrodev-captacion-demo-salon.netlify.app/barbajanes
+https://mostrodev-captacion-demo-salon.netlify.app/the-beauty-house
+```
+
+En modo propuesta la página:
+- saluda al negocio por su nombre y explica la prueba;
+- muestra una **guía de 3 pasos** abajo (pedir cita → ver el panel → responder y marcar Convertido);
+- abre el panel **sin contraseña** (botón "Mi panel");
+- muestra "Precio a consultar" cuando el negocio no publica precios;
+- avisa al pie que es una propuesta de Mostrodev y no su sitio oficial;
+- guarda los datos de cada negocio por separado en el navegador;
+- abre **todos** los WhatsApp hacia el número de Mostrodev (no al del negocio).
+
+**Cambiar el número de WhatsApp de Mostrodev:** editar `WHATSAPP` en `clientes/_mostrodev.js`.
+
+**Agregar un negocio nuevo (10 minutos):**
+1. Copiar `clientes/pancracio-barber-shop.js` con el nuevo nombre, por ejemplo `clientes/mi-negocio.js` (minúsculas, sin acentos, con guiones).
+2. Cambiar `SLUG` (igual al nombre del archivo), `NOMBRE_NEGOCIO`, `ZONA`, `HORARIO` y `SERVICIOS`. Precio desconocido = `null`.
+3. Publicar. La propuesta queda en `/mi-negocio`. En local: `http://localhost:8080/?c=mi-negocio`.
+
+Si el nombre en la URL no coincide con ningún archivo, se muestra la demo general.
+
 ## Acceso demo al Admin
 
 - Usuario: `admin`

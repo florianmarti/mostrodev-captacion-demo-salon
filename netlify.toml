@@ -14,6 +14,13 @@
   to = "/#admin"
   status = 302
 
+# Propuestas por cliente: /nombre-del-cliente muestra la demo de ese negocio
+# (los archivos que existen, como /styles.css, se sirven normalmente)
+[[redirects]]
+  from = "/:slug"
+  to = "/index.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

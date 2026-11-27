@@ -313,6 +313,38 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 }
 .toast--on { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- propuestas personalizadas ---------- */
+.bienvenida { background: var(--acento-suave); border-bottom: 1px solid #cfdcd6; padding: 18px 0; }
+.bienvenida__hola { font-size: 18px; color: var(--grafito); }
+.bienvenida__texto { margin: 6px 0 12px; color: var(--grafito-2); font-size: 15px; max-width: 60ch; }
+
+.section--cta { background: var(--blanco); text-align: center; }
+.section--cta .btn { margin-top: 18px; }
+
+.footer__aviso { color: var(--beige); font-weight: 600; margin-bottom: 8px; }
+
+.lead--tuyo { border-color: var(--acento); border-left-color: var(--acento); box-shadow: 0 0 0 2px var(--acento-suave), var(--sombra); }
+.lead__tuyo {
+  display: inline-block; margin: 8px 6px 0 0; padding: 4px 10px; border-radius: 999px;
+  background: var(--acento); color: var(--blanco); font-size: 13px; font-weight: 700;
+}
+.lead--pulso { animation: pulso 1.5s ease-out; }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(47, 93, 80, .55); } 100% { box-shadow: 0 0 0 16px rgba(47, 93, 80, 0); } }
+
+.guia {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--blanco); border-top: 1px solid var(--linea);
+  box-shadow: 0 -6px 20px rgba(43, 45, 47, .12);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+.guia__inner { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.guia__info { flex: 1; min-width: 0; }
+.guia__paso { display: block; font-size: 12px; font-weight: 700; color: var(--acento); text-transform: uppercase; letter-spacing: .04em; }
+.guia__texto { font-size: 14px; color: var(--grafito); line-height: 1.35; }
+.guia__btn { flex: none; }
+body.con-guia { padding-bottom: 92px; }
+body.con-guia .toast { bottom: 104px; }
+
 /* =========================================================
    Pantallas medianas y grandes
    ========================================================= */
