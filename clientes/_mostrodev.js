@@ -6,7 +6,7 @@
  * así, si alguien ajeno encuentra el enlace, el mensaje te llega a ti.
  */
 window.MOSTRODEV = {
-  WHATSAPP: "525500000000", // ← PROVISORIO: reemplazar por tu número antes de enviar
+  WHATSAPP: "525578501972",
 
   BASE: {
     PROPUESTA: true,
